@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YES Planning Board</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:linear-gradient(135deg,#fef6ff 0%,#eef7ff 50%,#fffbea 100%);color:#1d2330;min-height:100vh}
+header.vb{padding:16px 20px;background:#8A6420;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.vb-brand{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.vb-logo-tile{display:inline-flex;background:#fff;border-radius:8px;padding:6px 10px;box-shadow:0 1px 3px #0003}
+.vb-svc{height:58px;width:auto;display:block}
+header.vb h1{font-size:22px;margin:0;font-weight:bold}
+.vb-district{margin:2px 0 0;font-size:13px;color:#FAF7EE}
+.vb-sub{margin:10px 0 0;font-size:15px}
+.vb-status{display:inline-block;margin-top:8px;font-size:13px;background:#6B5F47;padding:3px 10px;border-radius:6px}
+.vb-link{margin:10px 0 0;font-size:14px}
+.vb-link a{color:#fff;font-weight:bold;text-decoration:underline}
+.wrap{padding:14px 20px;max-width:1400px;margin:0 auto}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.top label{font-size:13px}
+input,select,textarea{font:inherit;font-size:13px;padding:5px 7px;border:1px solid #cdd3dd;border-radius:6px;background:#fff}
+button{font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid #cdd3dd;background:#fff;cursor:pointer}
+button.pri{background:linear-gradient(90deg,#7c5cff,#1fb6ff);color:#fff;border-color:transparent;font-weight:600}
+button.tab{padding:6px 14px;font-size:13px}
+button.tab.on{background:linear-gradient(90deg,#ff5f6d,#7c5cff);color:#fff;border-color:transparent;font-weight:600}
+.banner{background:#fff3cd;border:1px solid #e0c36b;padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:10px;display:none}
+.hint{font-size:12px;color:#4a5566}
+.hidden{display:none !important}
+.timeline-ms{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.ms{min-width:150px;background:linear-gradient(160deg,#fff,#fff0f6);border-radius:10px;padding:8px 10px;border-top:4px solid #ff6f91;box-shadow:0 1px 3px #0002;cursor:pointer}
+.ms.done{border-top-color:#2e9e5b}
+.ms .d{font-weight:600;font-size:13px}
+.ms .l{font-size:12px;margin-top:3px}
+.ms .s{font-size:11px;color:#4a5566;margin-top:3px}
+.board{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
+.col{flex:1 0 300px;background:#f4f1ff;border-radius:14px;padding:10px;min-height:300px;box-shadow:0 2px 6px #0001}
+.col[data-col="open"]{background:#e6f0ff;border-top:5px solid #1fb6ff}
+.col[data-col="prog"]{background:#fff4dc;border-top:5px solid #ffaa00}
+.col[data-col="done"]{background:#e2fbea;border-top:5px solid #2fbf6b}
+.col.over{background:#d6e6f7;outline:2px dashed #3c7bbf}
+.col h3{margin:2px 4px 8px;font-size:14px;display:flex;justify-content:space-between}
+.cnt{background:linear-gradient(90deg,#ff5f6d,#7c5cff);border-radius:999px;padding:0 9px;font-size:12px;color:#fff;font-weight:700}
+.drop{min-height:120px}
+.empty{font-size:12px;color:#7a8394;text-align:center;padding:20px 0;border:1px dashed #b8c0cc;border-radius:8px}
+.card{background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 2px 5px #0001;cursor:grab;border-left:6px solid #7c5cff}
+.card.dragging{opacity:.4}
+.card.s-prog{border-left-color:#e0a526}
+.card.s-done{border-left-color:#2e9e5b}
+.card.s-done .title{text-decoration:line-through;color:#667085}
+.org{font-size:11px;color:#e8590c;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.title{font-size:14px;font-weight:600;margin:3px 0 6px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.meta input.own{width:130px}
+.late{color:#b42318;font-weight:600}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.panel{margin-top:8px;border-top:1px solid #eceff4;padding-top:6px}
+.cm{font-size:12px;background:#f7f8fa;border-radius:6px;padding:6px 8px;margin-top:5px}
+.addbox{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.addbox input{flex:1;min-width:140px}
+.tl{position:relative;padding-left:26px;max-width:860px}
+.tl:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:#b8c0cc}
+.ev{position:relative;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:12px;box-shadow:0 1px 2px #0002}
+.ev:before{content:"";position:absolute;left:-22px;top:14px;width:12px;height:12px;border-radius:50%;background:#ff5f6d;border:2px solid #fff;box-shadow:0 0 0 3px #ffd6dc}
+.ev.proposed:before{background:#e0a526}
+.ev.today{outline:2px solid #3c7bbf}
+.ev .when{font-size:12px;font-weight:700;color:#7c5cff}
+.ev .ttl{font-size:14px;font-weight:600;margin:2px 0 4px}
+.ev .det{font-size:13px;color:#2d3748}
+.ev .foot{font-size:11px;color:#667085;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;padding:1px 7px;border-radius:999px;background:#e6e9ef}
+.pill.p{background:#ffe8b3}
+.pill.c{background:#c9f0d6}
+.form{background:#fff;border-radius:10px;padding:12px;margin-bottom:14px;max-width:860px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.form .full{grid-column:1/-1}
+.form textarea{width:100%;min-height:50px}
+#mapWrap{position:relative;max-width:900px;user-select:none;-webkit-user-select:none}
+#mapWrap img{width:100%;display:block;border-radius:10px}
+#mapItems{position:absolute;left:0;top:0;right:0;bottom:0;touch-action:none}
+.mi{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#fff;font-size:12px;font-weight:700;text-align:center;line-height:1.2;cursor:move;box-shadow:0 1px 4px #0006;border:2px solid #fff;padding:3px;overflow:hidden;touch-action:none}
+.mi.sel{outline:3px solid #ffb400;outline-offset:2px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+</style>
+</head>
+<body>
+<header class="vb">
+  <div class="vb-brand">
+    <span class="vb-logo-tile"><img src="svc-logo.png" alt="SVC logo" class="vb-svc"></span>
+    <div>
+      <h1>District Year-End Socializing: Planning Board</h1>
+      <p class="vb-district">Silicon Valley, California</p>
+    </div>
+  </div>
+  <p class="vb-sub">Sun Dec 27, 2026 · 4:00–8:00 PM · San Jose Chapel Compound</p>
+  <span class="vb-status">Shared board · updates save automatically</span>
+  <p class="vb-link"><a href="https://docs.google.com/document/d/1fjUVuaNBeRyouoT62NkuIrxw1xQ8CwU0NYfdq0897gY/edit?usp=sharing" target="_blank" rel="noopener">Event Layout doc</a> · <a href="index.html">Registration page</a></p>
+</header>
+<div class="wrap">
+  <div class="top">
+    <button class="tab on" id="tabBoard">Board</button>
+    <button class="tab" id="tabTimeline">Timeline</button>
+    <button class="tab" id="tabLayout">Site map</button>
+    <label>Your name (for comments):</label>
+    <input id="me" placeholder="e.g. Miguel" style="width:170px">
+    <label id="orgLabel">Show:</label>
+    <select id="orgFilter"><option value="">All organizations</option></select>
+    <span id="overall" class="hint"></span>
+  </div>
+  <div id="banner" class="banner"></div>
+
+  <div id="viewBoard">
+    <div class="timeline-ms" id="timeline-ms"></div>
+    <div class="board">
+      <div class="col" data-col="open">
+        <h3>Open <span class="cnt" id="cnt-open">0</span></h3>
+        <div class="drop" data-drop="open"></div>
+        <div class="addbox">
+          <input id="newTitle" placeholder="New task title">
+          <select id="newOrg"></select>
+          <button class="pri" id="addBtn">Add task</button>
+        </div>
+      </div>
+      <div class="col" data-col="prog">
+        <h3>In progress <span class="cnt" id="cnt-prog">0</span></h3>
+        <div class="drop" data-drop="prog"></div>
+      </div>
+      <div class="col" data-col="done">
+        <h3>Done <span class="cnt" id="cnt-done">0</span></h3>
+        <div class="drop" data-drop="done"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewTimeline" class="hidden">
+    <div class="form">
+      <div><label class="hint">Date</label><br><input type="date" id="evDate"></div>
+      <div><label class="hint">Type</label><br>
+        <select id="evKind"><option value="confirmed">Confirmed</option><option value="proposed">Proposed / target</option></select></div>
+      <div class="full"><label class="hint">Title</label><br><input id="evTitle" style="width:100%" placeholder="e.g. Planning committee: legal clearance still pending"></div>
+      <div class="full"><label class="hint">Details</label><br><textarea id="evDetail" placeholder="Key decisions, numbers, owners"></textarea></div>
+      <div><label class="hint">Source link (must start with https://)</label><br><input id="evSource" style="width:100%" placeholder="https://notes.granola.ai/d/..."></div>
+      <div><label class="hint">Source label</label><br><input id="evSourceLabel" style="width:100%" placeholder="e.g. Granola: planning committee 12/10"></div>
+      <div class="full"><button class="pri" id="evAdd">Add to timeline</button> <span class="hint">Paste each new Granola update here so it appears on the timeline with its link.</span></div>
+    </div>
+    <div class="tl" id="tl"></div>
+  </div>
+
+  <div id="viewLayout" class="hidden">
+    <div class="top">
+      <input id="miLabel" placeholder="New item label, e.g. Photo booth" style="min-width:220px">
+      <select id="miKind">
+        <option value="tent">Tent</option>
+        <option value="movie">Movie / screen</option>
+        <option value="cmdps">CMDPS (health emergency)</option>
+        <option value="registration">Registration</option>
+        <option value="games">Games / activity</option>
+        <option value="parking">Parking</option>
+        <option value="other">Other</option>
+      </select>
+      <button class="pri" id="miAdd">Add to map</button>
+      <span class="hint">Drag any item to move it. Click an item to rename or delete it.</span>
+    </div>
+    <div class="legend">
+      <span><i style="background:#1d3b5c"></i>Tents</span>
+      <span><i style="background:#b0457a"></i>Movie</span>
+      <span><i style="background:#d92d20"></i>CMDPS health</span>
+      <span><i style="background:#2e7d32"></i>Registration</span>
+      <span><i style="background:#e0a526"></i>Games</span>
+      <span><i style="background:#3c7bbf"></i>Other</span>
+    </div>
+    <div id="mapWrap">
+      <img id="mapImg" src="san-jose-compound-map.jpg" alt="Aerial map of the San Jose compound">
+      <div id="mapItems"></div>
+    </div>
+    <div id="selBar" class="top hidden" style="margin-top:8px">
+      <input id="selLabel" style="min-width:260px">
+      <button id="selSave">Rename</button>
+      <button id="selDel">Delete from map</button>
+    </div>
+    <p class="hint">Positions are approximate until measured on site. Event Layout list (from the team layout doc): 20x40 enclosed tents (Tent 1: Food, Tent 2: Seating/TV, patio heaters); 10x20 enclosed tent for District Registration with supplies; axe throwing (plastic and safe, to be confirmed with district mini officers); outdoor movie theater (25-foot screen). Fire pits are removed from the layout while approval is pending.</p>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLS = ['open','prog','done'];
+const CNAME = {open:'Open', prog:'In progress', done:'Done'};
+const MAPKIND = {tent:'#1d3b5c', movie:'#b0457a', cmdps:'#d92d20', registration:'#2e7d32', games:'#e0a526', parking:'#6b7280', other:'#3c7bbf'};
+let orgs = [], tasks = [], ms = [], comments = [], events = [], mapItems = [], db = null;
+const openPanels = new Set();
+let selId = null, drag = null;
+
+function initDb(){
+  if (typeof FIREBASE_CONFIG === 'undefined' || !FIREBASE_CONFIG.apiKey || /PASTE/.test(FIREBASE_CONFIG.apiKey)) return null;
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  return firebase.firestore();
+}
+
+const meInput = document.getElementById('me');
+try { meInput.value = localStorage.getItem('yesName') || ''; } catch(e) {}
+meInput.addEventListener('change', () => { try { localStorage.setItem('yesName', meInput.value.trim()); } catch(e) {} });
+
+function notice(msg){
+  const b = document.getElementById('banner');
+  b.style.display = 'block';
+  b.textContent = msg || 'Could not save. Check your connection, or finish the Firebase setup in the README.';
+}
+function fmt(d){ return d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'}) : 'No date'; }
+function fmtLong(d){ return d ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) : ''; }
+function byDue(a, b){ return (a.due || '9999') < (b.due || '9999') ? -1 : 1; }
+function orgName(id){ const o = orgs.find(x => x.id === id); return o ? o.name : ''; }
+function safeLink(u){ return /^https:\/\//i.test(String(u || '').trim()) ? String(u).trim() : ''; }
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+function setView(v){
+  const views = {board:'viewBoard', timeline:'viewTimeline', layout:'viewLayout'};
+  Object.keys(views).forEach(k => document.getElementById(views[k]).classList.toggle('hidden', k !== v));
+  const tabs = {board:'tabBoard', timeline:'tabTimeline', layout:'tabLayout'};
+  Object.keys(tabs).forEach(k => document.getElementById(tabs[k]).classList.toggle('on', k === v));
+  const board = v === 'board';
+  document.getElementById('orgFilter').classList.toggle('hidden', !board);
+  document.getElementById('orgLabel').classList.toggle('hidden', !board);
+  document.getElementById('overall').classList.toggle('hidden', !board);
+}
+document.getElementById('tabBoard').addEventListener('click', () => setView('board'));
+document.getElementById('tabTimeline').addEventListener('click', () => setView('timeline'));
+document.getElementById('tabLayout').addEventListener('click', () => setView('layout'));
+
+function cardHtml(t){
+  const late = t.due && t.status !== 'done' && new Date(t.due + 'T23:59:00') < new Date();
+  const cs = comments.filter(c => c.taskId === t.id).sort((a,b) => (a.at||0) - (b.at||0));
+  const open = openPanels.has(t.id);
+  const moveOpts = COLS.map(c => `<option value="${c}" ${c === t.status ? 'selected' : ''}>${CNAME[c]}</option>`).join('');
+  return `<div class="card s-${esc(t.status)}" draggable="true" data-card="${esc(t.id)}">
+    <div class="org">${esc(orgName(t.org))}</div>
+    <div class="title">${esc(t.title)}</div>
+    <div class="meta">
+      <input type="date" value="${esc(t.due || '')}" data-due="${esc(t.id)}" class="${late ? 'late' : ''}" title="Due date">
+      <input class="own" value="${esc(t.owner || '')}" placeholder="Owner" data-owner="${esc(t.id)}">
+    </div>
+    <div class="row">
+      <select data-move="${esc(t.id)}" title="Move card">${moveOpts}</select>
+      <button data-toggle="${esc(t.id)}">Comments (${cs.length})</button>
+    </div>
+    ${open ? `<div class="panel">
+      ${cs.map(c => `<div class="cm"><b>${esc(c.author)}</b> · ${new Date(c.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}<br>${esc(c.text)}</div>`).join('')}
+      <div class="row"><input data-cinput="${esc(t.id)}" placeholder="Add a comment" style="flex:1;min-width:140px"><button data-comment="${esc(t.id)}">Post</button></div>
+      <div class="row"><button data-del="${esc(t.id)}">Delete task</button></div>
+    </div>` : ''}
+  </div>`;
+}
+
+function timelineHtml(e){
+  const today = new Date().toISOString().slice(0,10);
+  const link = safeLink(e.source);
+  const kind = e.kind === 'proposed' ? '<span class="pill p">Proposed / target</span>' : '<span class="pill c">Confirmed</span>';
+  return `<div class="ev ${e.kind === 'proposed' ? 'proposed' : ''} ${e.date === today ? 'today' : ''}">
+    <div class="when">${esc(fmtLong(e.date))}${e.date === today ? ' · today' : ''}</div>
+    <div class="ttl">${esc(e.title)}</div>
+    ${e.detail ? `<div class="det">${esc(e.detail).replace(/\n/g, '<br>')}</div>` : ''}
+    <div class="foot">${kind}
+      ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(e.sourceLabel || 'Source')}</a>` : (e.sourceLabel ? `<span>${esc(e.sourceLabel)}</span>` : '')}
+    </div>
+  </div>`;
+}
+
+function renderMap(){
+  const box = document.getElementById('mapItems');
+  box.innerHTML = mapItems.map(m => {
+    const isSel = m.id === selId;
+    const dark = m.kind === 'games';
+    const prefix = m.kind === 'cmdps' ? '✚ ' : '';
+    return `<div class="mi ${isSel ? 'sel' : ''}" data-mi="${esc(m.id)}"
+      style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%;background:${MAPKIND[m.kind] || MAPKIND.other};${dark ? 'color:#1d2330;' : ''}">${prefix}${esc(m.label)}</div>`;
+  }).join('');
+  const sel = mapItems.find(m => m.id === selId);
+  document.getElementById('selBar').classList.toggle('hidden', !sel);
+  if (sel && document.activeElement !== document.getElementById('selLabel')) {
+    document.getElementById('selLabel').value = sel.label || '';
+  }
+}
+
+function render(){
+  document.getElementById('timeline-ms').innerHTML = ms.slice().sort((a,b) => a.date < b.date ? -1 : 1).map(m =>
+    `<div class="ms ${m.done ? 'done' : ''}" data-ms="${esc(m.id)}">
+       <div class="d">${fmt(m.date)}</div>
+       <div class="l">${esc(m.label)}</div>
+       <div class="s">${m.done ? '✔ Done' : 'Tap to mark done'}</div>
+     </div>`).join('') || '<div class="s">No milestones yet</div>';
+
+  const sel = document.getElementById('orgFilter');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All organizations</option>' + orgs.slice().sort((a,b) => (a.order||0) - (b.order||0))
+    .map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+  sel.value = cur;
+
+  const newOrg = document.getElementById('newOrg');
+  const curNew = newOrg.value;
+  newOrg.innerHTML = orgs.slice().sort((a,b) => (a.order||0) - (b.order||0))
+    .map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+  if (curNew) newOrg.value = curNew;
+
+  const f = sel.value;
+  const visible = tasks.filter(t => !f || t.org === f);
+  COLS.forEach(c => {
+    const list = visible.filter(t => t.status === c).sort(byDue);
+    document.querySelector('[data-drop="' + c + '"]').innerHTML = list.map(cardHtml).join('') || '<div class="empty">Drop tasks here</div>';
+    document.getElementById('cnt-' + c).textContent = list.length;
+  });
+  const done = visible.filter(t => t.status === 'done').length;
+  document.getElementById('overall').textContent = visible.length ? done + ' of ' + visible.length + ' tasks done' : '';
+
+  const evs = events.slice().sort((a,b) => (a.date || '') < (b.date || '') ? -1 : 1);
+  document.getElementById('tl').innerHTML = evs.map(timelineHtml).join('') || '<p class="hint">No timeline entries yet.</p>';
+  renderMap();
+}
+
+async function moveTo(id, status){
+  const t = tasks.find(x => x.id === id);
+  if (!t || t.status === status) return;
+  t.status = status;
+  render();
+  if (!db) return notice();
+  try { await db.doc('tasks/' + id).update({status}); } catch (e) { notice(); }
+}
+
+document.addEventListener('dragstart', e => {
+  const card = e.target.closest('[data-card]');
+  if (!card) return;
+  e.dataTransfer.setData('text/plain', card.dataset.card);
+  e.dataTransfer.effectAllowed = 'move';
+  card.classList.add('dragging');
+});
+document.addEventListener('dragend', e => {
+  const card = e.target.closest('[data-card]');
+  if (card) card.classList.remove('dragging');
+  document.querySelectorAll('.col.over').forEach(c => c.classList.remove('over'));
+});
+document.querySelectorAll('.col').forEach(col => {
+  col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('over'); });
+  col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('over'); });
+  col.addEventListener('drop', e => {
+    e.preventDefault();
+    col.classList.remove('over');
+    const id = e.dataTransfer.getData('text/plain');
+    if (id) moveTo(id, col.dataset.col);
+  });
+});
+
+const mapItemsEl = document.getElementById('mapItems');
+mapItemsEl.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-mi]');
+  if (!el) { selId = null; renderMap(); return; }
+  const m = mapItems.find(x => x.id === el.dataset.mi);
+  if (!m) return;
+  selId = m.id;
+  const r = document.getElementById('mapWrap').getBoundingClientRect();
+  drag = {id: m.id, sx: e.clientX, sy: e.clientY, ox: m.x, oy: m.y, W: r.width, H: r.height, moved: false};
+  try { el.setPointerCapture(e.pointerId); } catch(err) {}
+  renderMap();
+  e.preventDefault();
+});
+mapItemsEl.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const m = mapItems.find(x => x.id === drag.id);
+  if (!m) return;
+  const dx = (e.clientX - drag.sx) / drag.W * 100;
+  const dy = (e.clientY - drag.sy) / drag.H * 100;
+  if (Math.abs(dx) + Math.abs(dy) > 0.3) drag.moved = true;
+  m.x = clamp(drag.ox + dx, 0, 100 - m.w);
+  m.y = clamp(drag.oy + dy, 0, 100 - m.h);
+  renderMap();
+});
+async function endDrag(){
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+  const m = mapItems.find(x => x.id === d.id);
+  if (m && d.moved && db) {
+    try { await db.doc('mapItems/' + m.id).update({x: +m.x.toFixed(2), y: +m.y.toFixed(2)}); } catch (err) { notice(); }
+  }
+  renderMap();
+}
+mapItemsEl.addEventListener('pointerup', endDrag);
+mapItemsEl.addEventListener('pointercancel', endDrag);
+
+document.getElementById('miAdd').addEventListener('click', async () => {
+  if (!db) return notice();
+  const label = document.getElementById('miLabel').value.trim();
+  const kind = document.getElementById('miKind').value;
+  if (!label) return;
+  const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+  const big = kind === 'cmdps' ? {w: 9, h: 6} : {w: 14, h: 8};
+  try {
+    await db.doc('mapItems/' + id).set({label, kind, x: 42, y: 40, w: big.w, h: big.h});
+    document.getElementById('miLabel').value = '';
+    selId = id;
+  } catch (err) { notice(); }
+});
+document.getElementById('selSave').addEventListener('click', async () => {
+  if (!db) return notice();
+  const label = document.getElementById('selLabel').value.trim();
+  if (!selId || !label) return;
+  try { await db.doc('mapItems/' + selId).update({label}); } catch (err) { notice(); }
+});
+document.getElementById('selDel').addEventListener('click', async () => {
+  if (!db) return notice();
+  if (!selId) return;
+  const id = selId;
+  selId = null;
+  try { await db.doc('mapItems/' + id).delete(); } catch (err) { notice(); }
+});
+
+document.addEventListener('click', async e => {
+  const msEl = e.target.closest('[data-ms]');
+  if (msEl) {
+    const m = ms.find(x => x.id === msEl.dataset.ms);
+    if (!db) return notice();
+    if (m) { m.done = !m.done; render(); try { await db.doc('milestones/' + m.id).update({done: m.done}); } catch (err) { notice(); } }
+    return;
+  }
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'addBtn') {
+    if (!db) return notice();
+    const title = document.getElementById('newTitle').value.trim();
+    const org = document.getElementById('newOrg').value;
+    if (!title) return;
+    const id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    try {
+      await db.doc('tasks/' + id).set({org, title, owner: '', due: '', status: 'open', createdAt: Date.now()});
+      document.getElementById('newTitle').value = '';
+    } catch (err) { notice(); }
+    return;
+  }
+  if (b.id === 'evAdd') {
+    if (!db) return notice();
+    const date = document.getElementById('evDate').value;
+    const title = document.getElementById('evTitle').value.trim();
+    if (!date || !title) return;
+    const source = document.getElementById('evSource').value.trim();
+    if (source && !safeLink(source)) return notice('The source link must start with https://');
+    const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    try {
+      await db.doc('events/' + id).set({
+        date, title,
+        detail: document.getElementById('evDetail').value.trim(),
+        kind: document.getElementById('evKind').value,
+        source: safeLink(source),
+        sourceLabel: document.getElementById('evSourceLabel').value.trim(),
+        addedBy: meInput.value.trim() || 'Anonymous',
+        addedAt: Date.now()
+      });
+      ['evDate','evTitle','evDetail','evSource','evSourceLabel'].forEach(i => document.getElementById(i).value = '');
+    } catch (err) { notice(); }
+    return;
+  }
+  if (b.dataset.toggle) {
+    const id = b.dataset.toggle;
+    if (openPanels.has(id)) openPanels.delete(id); else openPanels.add(id);
+    render();
+    return;
+  }
+  if (!db) return notice();
+  try {
+    if (b.dataset.comment) {
+      const inp = document.querySelector('[data-cinput="' + b.dataset.comment + '"]');
+      const text = inp.value.trim();
+      if (!text) return;
+      const author = meInput.value.trim() || 'Anonymous';
+      const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+      await db.doc('comments/' + id).set({taskId: b.dataset.comment, author, text, at: Date.now()});
+      inp.value = '';
+    } else if (b.dataset.del) {
+      openPanels.delete(b.dataset.del);
+      await db.doc('tasks/' + b.dataset.del).delete();
+    }
+  } catch (err) { notice(); }
+});
+
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'orgFilter' || t.id === 'newOrg') return render();
+  if (!(t.dataset.move || t.dataset.due || t.dataset.owner)) return;
+  if (t.dataset.move) return moveTo(t.dataset.move, t.value);
+  if (!db) return notice();
+  try {
+    if (t.dataset.due) {
+      const task = tasks.find(x => x.id === t.dataset.due);
+      if (task) task.due = t.value;
+      await db.doc('tasks/' + t.dataset.due).update({due: t.value});
+    }
+    if (t.dataset.owner) {
+      const task = tasks.find(x => x.id === t.dataset.owner);
+      if (task) task.owner = t.value.trim();
+      await db.doc('tasks/' + t.dataset.owner).update({owner: t.value.trim()});
+    }
+    render();
+  } catch (err) { notice(); }
+});
+
+(function start(){
+  setView('board');
+  render();
+  db = initDb();
+  if (!db) { notice('Not connected yet: add your Firebase settings in firebase-config.js (see README).'); return; }
+  db.collection('orgs').onSnapshot(s => { orgs = s.docs.map(d => ({id: d.id, ...d.data()})); render(); });
+  db.collection('tasks').onSnapshot(s => { tasks = s.docs.map(d => ({id: d.id, ...d.data()})); render(); });
+  db.collection('milestones').onSnapshot(s => { ms = s.docs.map(d => ({id: d.id, ...d.data()})); render(); });
+  db.collection('comments').onSnapshot(s => { comments = s.docs.map(d => ({id: d.id, ...d.data()})); render(); });
+  db.collection('events').onSnapshot(s => { events = s.docs.map(d => ({id: d.id, ...d.data()})); render(); });
+  db.collection('mapItems').onSnapshot(s => {
+    const next = s.docs.map(d => ({id: d.id, ...d.data()}));
+    if (drag) {
+      const cur = mapItems.find(x => x.id === drag.id);
+      const n = next.find(x => x.id === drag.id);
+      if (cur && n) { n.x = cur.x; n.y = cur.y; }
+    }
+    mapItems = next;
+    renderMap();
+  });
+})();
+</script>
+</body>
+</html>

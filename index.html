@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YES Registration and Updates</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#FAF7EE;color:#2b2416}
+header.vb{padding:16px 20px;background:#8A6420;color:#fff}
+.vb-brand{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.vb-logo-tile{display:inline-flex;background:#fff;border-radius:8px;padding:6px 10px;box-shadow:0 1px 3px #0003}
+.vb-svc{height:58px;width:auto;display:block}
+header.vb h1{font-size:22px;margin:0;font-weight:bold}
+.vb-district{margin:2px 0 0;font-size:13px;color:#FAF7EE}
+.vb-sub{margin:10px 0 0;font-size:15px}
+.wrap{padding:14px 20px;max-width:1000px;margin:0 auto}
+section.card{background:#fff;border-radius:6px;padding:14px 16px;margin-bottom:14px;border:1px solid #e6dcc4}
+h2{font-size:18px;color:#8A6420;margin:0 0 8px}
+h3{font-size:15px;color:#6B5F47;margin:10px 0 4px}
+p{margin:4px 0;font-size:14px;line-height:1.5}
+.hint{font-size:12px;color:#6B5F47}
+input,select,textarea{font:inherit;font-size:14px;padding:7px 9px;border:1px solid #cfc3a6;border-radius:6px;background:#fff}
+button,.btn{font:inherit;font-size:14px;padding:8px 14px;border-radius:6px;border:0;background:#8A6420;color:#fff;cursor:pointer;text-decoration:none;display:inline-block;font-weight:bold}
+.banner{background:#fff3cd;border:1px solid #e0c36b;padding:8px 12px;border-radius:6px;font-size:13px;margin-bottom:12px;display:none}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+.form input{flex:1;min-width:150px}
+.item{border-left:4px solid #AAB4BF;padding:8px 10px;margin:8px 0;background:#FAF7EE;border-radius:6px}
+.item.parking{border-left-color:#E8590C}
+.item.karaoke{border-left-color:#7c5cff}
+.item.games{border-left-color:#2fbf6b}
+.tag{font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#6B5F47}
+.item .when{font-size:11px;color:#6B5F47}
+.item .t{font-weight:bold;font-size:15px;margin:2px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+#mapWrap{position:relative;max-width:900px}
+#mapWrap img{width:100%;display:block;border-radius:6px}
+#mapItems{position:absolute;left:0;top:0;right:0;bottom:0}
+.mi{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:6px;color:#fff;font-size:12px;font-weight:bold;text-align:center;line-height:1.2;border:2px solid #fff;padding:3px;overflow:hidden;box-shadow:0 1px 4px #0006}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.count{display:inline-block;background:#8A6420;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px}
+</style>
+</head>
+<body>
+<header class="vb">
+  <div class="vb-brand">
+    <span class="vb-logo-tile"><img src="svc-logo.png" alt="SVC logo" class="vb-svc"></span>
+    <div>
+      <h1>District Year-End Socializing</h1>
+      <p class="vb-district">Silicon Valley, California · Registration and updates</p>
+    </div>
+  </div>
+  <p class="vb-sub">Sunday, Dec 27, 2026 · 4:00–8:00 PM · San Jose Chapel Compound, 1260 Story Rd</p>
+</header>
+
+<div class="wrap">
+  <div id="banner" class="banner"></div>
+
+  <section class="card">
+    <h2>Register</h2>
+    <p>Register your family before the event. Registration also gets you your car QR ticket for parking and food.</p>
+    <div id="regArea" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card">
+    <h2>Announcements</h2>
+    <p class="hint">Parking, karaoke, games and general news. Newest first.</p>
+    <div id="ann"></div>
+    <h3>Post an announcement</h3>
+    <div class="form">
+      <input id="annTitle" placeholder="Title, e.g. Parking: use the overflow lot first">
+      <select id="annCat">
+        <option value="parking">Parking</option>
+        <option value="karaoke">Karaoke</option>
+        <option value="games">Games</option>
+        <option value="general">General</option>
+      </select>
+      <input id="annBody" placeholder="Details (optional)" style="min-width:260px">
+      <button id="annAdd">Post</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Site map</h2>
+    <p class="hint">Where things are on the day. Tents, the movie theater, games, registration and the CMDPS first aid spot.</p>
+    <div class="legend">
+      <span><i style="background:#1d3b5c"></i>Tents</span>
+      <span><i style="background:#b0457a"></i>Movie</span>
+      <span><i style="background:#d92d20"></i>CMDPS first aid</span>
+      <span><i style="background:#2e7d32"></i>Registration</span>
+      <span><i style="background:#e0a526"></i>Games</span>
+      <span><i style="background:#3c7bbf"></i>Other</span>
+    </div>
+    <div id="mapWrap">
+      <img src="san-jose-compound-map.jpg" alt="Aerial map of the San Jose compound">
+      <div id="mapItems"></div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="card">
+      <h2>Karaoke sign-up <span class="count" id="kCount">0</span></h2>
+      <p class="hint">Add your name and song. Organizers call names in order.</p>
+      <div class="form">
+        <input id="kName" placeholder="Your name">
+        <input id="kSong" placeholder="Song (approved list)">
+        <input id="kGroup" placeholder="Local congregation">
+        <button id="kAdd">Sign up</button>
+      </div>
+      <div id="kList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Games sign-up</h2>
+      <p class="hint">Pick a game and add your name. Team games need 4 players.</p>
+      <div class="form">
+        <input id="gName" placeholder="Your name">
+        <select id="gGame">
+          <option>Mario Kart (tournament)</option>
+          <option>Super Smash Bros (6–8 players)</option>
+          <option>Mario Party</option>
+          <option>Overcooked 2</option>
+          <option>Capture the Moment (photo hunt)</option>
+          <option>Cup Stack challenge</option>
+          <option>Cotton Ball Transfer</option>
+          <option>Flying Balloon Toss</option>
+          <option>Feed the Animals</option>
+          <option>Connect 4 / Giant Jenga</option>
+        </select>
+        <button id="gAdd">Sign up</button>
+      </div>
+      <div id="gList"></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SURVEY_URL = ''; // paste the Google survey link here
+const MAPKIND = {tent:'#1d3b5c', movie:'#b0457a', cmdps:'#d92d20', registration:'#2e7d32', games:'#e0a526', parking:'#6b7280', other:'#3c7bbf'};
+const CATNAME = {parking:'Parking', karaoke:'Karaoke', games:'Games', general:'General'};
+let db = null, anns = [], signups = [], mapItems = [];
+
+function initDb(){
+  if (typeof FIREBASE_CONFIG === 'undefined' || !FIREBASE_CONFIG.apiKey || /PASTE/.test(FIREBASE_CONFIG.apiKey)) return null;
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  return firebase.firestore();
+}
+function safeLink(u){ return /^https:\/\//i.test(String(u || '').trim()) ? String(u).trim() : ''; }
+function notice(msg){
+  const b = document.getElementById('banner');
+  b.style.display = 'block';
+  b.textContent = msg || 'Could not save. Check your connection and try again.';
+}
+function fmtWhen(t){ return t ? new Date(t).toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : ''; }
+
+function renderRegister(){
+  const link = safeLink(SURVEY_URL);
+  document.getElementById('regArea').innerHTML = link
+    ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Register for YES (Google form)</a>`
+    : '<p class="hint">The registration form link will be posted here soon.</p>';
+}
+function renderAnn(){
+  const list = anns.slice().sort((a,b) => (b.at||0) - (a.at||0));
+  document.getElementById('ann').innerHTML = list.map(a =>
+    `<div class="item ${esc(a.cat)}"><div class="tag">${esc(CATNAME[a.cat] || 'General')}</div>
+     <div class="t">${esc(a.title)}</div>
+     ${a.body ? `<div>${esc(a.body)}</div>` : ''}
+     <div class="when">${esc(fmtWhen(a.at))}${a.by ? ' · ' + esc(a.by) : ''}</div></div>`).join('')
+    || '<p class="hint">No announcements yet.</p>';
+}
+function renderSignups(){
+  const k = signups.filter(s => s.kind === 'karaoke').sort((a,b) => (a.at||0) - (b.at||0));
+  const g = signups.filter(s => s.kind === 'games').sort((a,b) => (a.at||0) - (b.at||0));
+  document.getElementById('kCount').textContent = k.length;
+  document.getElementById('kList').innerHTML = k.map((s,i) =>
+    `<div class="item karaoke"><div class="t">${i+1}. ${esc(s.name)}</div><div>${esc(s.song || '')}${s.group ? ' · ' + esc(s.group) : ''}</div></div>`).join('')
+    || '<p class="hint">No karaoke sign-ups yet.</p>';
+  const byGame = {};
+  g.forEach(s => { (byGame[s.game] = byGame[s.game] || []).push(s.name); });
+  document.getElementById('gList').innerHTML = Object.keys(byGame).map(name =>
+    `<div class="item games"><div class="t">${esc(name)} <span class="count">${byGame[name].length}</span></div><div>${byGame[name].map(esc).join(', ')}</div></div>`).join('')
+    || '<p class="hint">No games sign-ups yet.</p>';
+}
+function renderMap(){
+  document.getElementById('mapItems').innerHTML = mapItems.map(m => {
+    const dark = m.kind === 'games';
+    const prefix = m.kind === 'cmdps' ? '✚ ' : '';
+    return `<div class="mi" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%;background:${MAPKIND[m.kind] || MAPKIND.other};${dark ? 'color:#2b2416;' : ''}">${prefix}${esc(m.label)}</div>`;
+  }).join('');
+}
+
+document.getElementById('annAdd').addEventListener('click', async () => {
+  if (!db) return notice();
+  const title = document.getElementById('annTitle').value.trim();
+  if (!title) return;
+  const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+  try {
+    await db.doc('announcements/' + id).set({title, body: document.getElementById('annBody').value.trim(), cat: document.getElementById('annCat').value, at: Date.now(), by: 'Organizers'});
+    document.getElementById('annTitle').value = '';
+    document.getElementById('annBody').value = '';
+  } catch (err) { notice(); }
+});
+document.getElementById('kAdd').addEventListener('click', async () => {
+  if (!db) return notice();
+  const name = document.getElementById('kName').value.trim();
+  if (!name) return;
+  const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+  try {
+    await db.doc('signups/' + id).set({kind: 'karaoke', name, song: document.getElementById('kSong').value.trim(), group: document.getElementById('kGroup').value.trim(), at: Date.now()});
+    ['kName','kSong','kGroup'].forEach(i => document.getElementById(i).value = '');
+  } catch (err) { notice(); }
+});
+document.getElementById('gAdd').addEventListener('click', async () => {
+  if (!db) return notice();
+  const name = document.getElementById('gName').value.trim();
+  if (!name) return;
+  const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+  try {
+    await db.doc('signups/' + id).set({kind: 'games', name, game: document.getElementById('gGame').value, at: Date.now()});
+    document.getElementById('gName').value = '';
+  } catch (err) { notice(); }
+});
+
+(function start(){
+  renderRegister();
+  db = initDb();
+  if (!db) { notice('Not connected yet: add your Firebase settings in firebase-config.js (see README).'); return; }
+  db.collection('announcements').onSnapshot(s => { anns = s.docs.map(d => ({id: d.id, ...d.data()})); renderAnn(); });
+  db.collection('signups').onSnapshot(s => { signups = s.docs.map(d => ({id: d.id, ...d.data()})); renderSignups(); });
+  db.collection('mapItems').onSnapshot(s => { mapItems = s.docs.map(d => ({id: d.id, ...d.data()})); renderMap(); });
+})();
+</script>
+</body>
+</html>
